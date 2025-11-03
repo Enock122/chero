@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vicky Apartments Kenya - Find Your Perfect Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --accent: #f1f5f9;
+            --text: #334155;
+            --text-light: #64748b;
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --error: #ef4444;
+            --success: #10b981;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header & Navigation */
+        header {
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .logo i {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80');
+            background-size: cover;
+            background-position: center;
+            color: var(--white);
+            padding: 5rem 0;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            background: var(--white);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            max-width: 900px;
+            margin: -3rem auto 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .search-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .filter-group select, .filter-group input {
+            padding: 0.7rem;
+            border: 1px solid var(--border);
+            border-radius: 0.3rem;
+            font-size: 0.9rem;
+        }
+
+        .search-btn {
+            grid-column: 1 / -1;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 0.8rem;
+            border-radius: 0.3rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: background 0.3s;
+        }
+
+        .search-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Featured Listings */
+        .section-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-title h2 {
+            font-size: 2rem;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title p {
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .listings {
+            padding: 3rem 0;
+        }
+
+        .listing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .listing-card {
+            background: var(--white);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+
+        .listing-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .listing-img {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+        }
+
+        .listing-content {
+            padding: 1.5rem;
+        }
+
+        .listing-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .listing-address {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .listing-details {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .listing-details span {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .listing-amenities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .amenity-tag {
+            background: var(--accent);
+            padding: 0.3rem 0.7rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+
+        .favorite-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+
+        .favorite-btn.active {
+            color: #ef4444;
+        }
+
+        /* Map View */
+        .map-view {
+            display: none;
+            margin-top: 2rem;
+            height: 500px;
+            background: var(--accent);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .map-view.active {
+            display: block;
+        }
+
+        #apartmentMap {
+            width: 100%;
+            height: 100%;
+            border-radius: 0.5rem;
+        }
+
+        /* View Toggle */
+        .view-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .view-btn {
+            padding: 0.5rem 1.5rem;
+            border: 1px solid var(--border);
+            background: var(--white);
+            cursor: pointer;
+            border-radius: 0.3rem;
+            transition: all 0.3s;
+        }
+
+        .view-btn.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        /* Pages */
+        .page {
+            display: none;
+            padding: 3rem 0;
+            min-height: 60vh;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Buy Page */
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .property-card {
+            background: var(--white);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .property-card.sale {
+            border-top: 4px solid #ef4444;
+        }
+
+        .property-card.rent {
+            border-top: 4px solid #10b981;
+        }
+
+        .sale-badge {
+            background: #ef4444;
+            color: white;
+            padding: 0.3rem 0.7rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .rent-badge {
+            background: #10b981;
+            color: white;
+            padding: 0.3rem 0.7rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Blog Page */
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .blog-card {
+            background: var(--white);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .blog-content {
+            padding: 1.5rem;
+        }
+
+        .blog-meta {
+            display: flex;
+            gap: 1rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Contact Page */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-top: 2rem;
+        }
+
+        .contact-info {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .contact-form {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 0.3rem;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-icon {
+            background: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Favorites Page */
+        .empty-favorites {
+            text-align: center;
+            padding: 3rem;
+            background: var(--white);
+            border-radius: 0.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .empty-favorites i {
+            font-size: 4rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        /* Amenities Section */
+        .amenities {
+            padding: 3rem 0;
+            background: var(--accent);
+        }
+
+        .amenities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .amenity-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+
+        .amenity-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .amenity-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            padding: 3rem 0;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .step {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .step-number {
+            background: var(--primary);
+            color: var(--white);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-weight: 700;
+        }
+
+        /* Footer */
+        footer {
+            background: #1e293b;
+            color: var(--white);
+            padding: 3rem 0 1rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-column h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -0.5rem;
+            width: 40px;
+            height: 2px;
+            background: var(--primary);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.7rem;
+        }
+
+        .footer-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--white);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #334155;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .search-filters {
+                grid-template-columns: 1fr;
+            }
+
+            .listing-grid, .properties-grid, .blog-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .amenities-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-actions {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .card-actions button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <a href="#" class="logo" id="homeLink">
+                    <i class="fas fa-home"></i>
+                    <span>Vicky Apartments Kenya</span>
+                </a>
+                <div class="nav-links">
+                    <a href="#" class="nav-link" data-page="buy">Buy</a>
+                    <a href="#" class="nav-link" data-page="rent">Rent</a>
+                    <a href="#" class="nav-link" data-page="blog">Blog</a>
+                    <a href="#" class="nav-link" data-page="contact">Contact</a>
+                </div>
+                <div class="nav-actions">
+                    <button class="btn btn-outline" id="favoritesBtn">
+                        <i class="fas fa-heart"></i> Favorites
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Home Page -->
+    <div id="homePage" class="page active">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <h1>Find Your Perfect Home in Kenya</h1>
+                <p>Discover Vicky Apartments across Kenya. Search by location, price, and amenities to find your ideal home.</p>
+                <button class="btn btn-primary" id="exploreBtn">Explore Listings</button>
+            </div>
+        </section>
+
+        <!-- Search Bar -->
+        <div class="container">
+            <div class="search-bar">
+                <div class="search-filters">
+                    <div class="filter-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" placeholder="Enter city or neighborhood">
+                    </div>
+                    <div class="filter-group">
+                        <label for="price-range">Price Range (KES)</label>
+                        <select id="price-range">
+                            <option value="">Any Price</option>
+                            <option value="0-15000">Under KES 15,000</option>
+                            <option value="15000-30000">KES 15,000 - 30,000</option>
+                            <option value="30000-50000">KES 30,000 - 50,000</option>
+                            <option value="50000-100000">KES 50,000 - 100,000</option>
+                            <option value="100000+">Over KES 100,000</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="bedrooms">Bedrooms</label>
+                        <select id="bedrooms">
+                            <option value="">Any</option>
+                            <option value="0">Studio</option>
+                            <option value="1">1 Bed</option>
+                            <option value="2">2 Beds</option>
+                            <option value="3">3+ Beds</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="amenities">Amenities</label>
+                        <select id="amenities">
+                            <option value="">Any</option>
+                            <option value="pet-friendly">Pet Friendly</option>
+                            <option value="pool">Pool</option>
+                            <option value="gym">Gym</option>
+                            <option value="laundry">In-Unit Laundry</option>
+                            <option value="security">24/7 Security</option>
+                        </select>
+                    </div>
+                    <button class="search-btn" id="searchBtn">Search Apartments</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Featured Listings -->
+        <section class="listings">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Vicky Apartments Across Kenya</h2>
+                    <p>Explore our premium apartment listings in prime locations</p>
+                </div>
+                
+                <div class="view-toggle">
+                    <button class="view-btn active" data-view="grid">Grid View</button>
+                    <button class="view-btn" data-view="map">Map View</button>
+                </div>
+
+                <div class="listing-grid" id="listing-container">
+                    <!-- Listings will be dynamically added here -->
+                </div>
+
+                <div class="map-view" id="mapView">
+                    <div id="apartmentMap"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Amenities Section -->
+        <section class="amenities">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Premium Amenities at Vicky Apartments</h2>
+                    <p>Experience luxury living with our exceptional facilities</p>
+                </div>
+                <div class="amenities-grid">
+                    <div class="amenity-card">
+                        <div class="amenity-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3>24/7 Security</h3>
+                        <p>Round-the-clock security with CCTV surveillance</p>
+                    </div>
+                    <div class="amenity-card">
+                        <div class="amenity-icon">
+                            <i class="fas fa-swimming-pool"></i>
+                        </div>
+                        <h3>Swimming Pool</h3>
+                        <p>Relax in our well-maintained swimming pools</p>
+                    </div>
+                    <div class="amenity-card">
+                        <div class="amenity-icon">
+                            <i class="fas fa-dumbbell"></i>
+                        </div>
+                        <h3>Fitness Center</h3>
+                        <p>Modern gym equipment for your fitness needs</p>
+                    </div>
+                    <div class="amenity-card">
+                        <div class="amenity-icon">
+                            <i class="fas fa-car"></i>
+                        </div>
+                        <h3>Secure Parking</h3>
+                        <p>Dedicated parking spaces with security</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="how-it-works">
+            <div class="container">
+                <div class="section-title">
+                    <h2>How It Works</h2>
+                    <p>Find your dream apartment in three simple steps</p>
+                </div>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h3>Browse Listings</h3>
+                        <p>Explore our Vicky Apartments across Kenya</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h3>Schedule Viewing</h3>
+                        <p>Contact us to schedule a property viewing</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h3>Move In</h3>
+                        <p>Complete paperwork and move into your new home</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Buy Page -->
+    <div id="buyPage" class="page">
+        <div class="container">
+            <div class="section-title">
+                <h2>Properties for Sale</h2>
+                <p>Own your dream home with Vicky Apartments</p>
+            </div>
+            <div class="properties-grid" id="buy-container">
+                <!-- Properties for sale will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Rent Page -->
+    <div id="rentPage" class="page">
+        <div class="container">
+            <div class="section-title">
+                <h2>Properties for Rent</h2>
+                <p>Find your perfect rental home</p>
+            </div>
+            <div class="properties-grid" id="rent-container">
+                <!-- Properties for rent will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Blog Page -->
+    <div id="blogPage" class="page">
+        <div class="container">
+            <div class="section-title">
+                <h2>Real Estate Blog</h2>
+                <p>Latest news and tips about real estate in Kenya</p>
+            </div>
+            <div class="blog-grid" id="blog-container">
+                <!-- Blog posts will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Page -->
+    <div id="contactPage" class="page">
+        <div class="container">
+            <div class="section-title">
+                <h2>Contact Us</h2>
+                <p>Get in touch with Vicky Apartments Kenya</p>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <h3>Get In Touch</h3>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div>
+                            <h4>Address</h4>
+                            <p>Westlands, Nairobi, Kenya</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div>
+                            <h4>Phone</h4>
+                            <p>+254 723113915</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div>
+                            <h4>Email</h4>
+                            <p>info@vickyapartments.co.ke</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <h4>Working Hours</h4>
+                            <p>Monday - Sunday: 8:00 AM - 6:00 PM</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <h3>Send us a Message</h3>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="subject">Subject</label>
+                            <select id="subject" required>
+                                <option value="">Select Subject</option>
+                                <option value="rental">Rental Inquiry</option>
+                                <option value="sale">Property Sale</option>
+                                <option value="maintenance">Maintenance</option>
+                                <option value="general">General Inquiry</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Message</label>
+                            <textarea id="message" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Favorites Page -->
+    <div id="favoritesPage" class="page">
+        <div class="container">
+            <div class="section-title">
+                <h2>Your Favorite Vicky Apartments</h2>
+                <p>Your saved apartments for easy access</p>
+            </div>
+            <div id="favorites-container">
+                <!-- Favorites will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Vicky Apartments Kenya</h3>
+                    <p>Your trusted partner for premium apartment living across Kenya. Quality homes in prime locations.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#" class="footer-nav" data-page="home">Home</a></li>
+                        <li><a href="#" class="footer-nav" data-page="buy">Buy</a></li>
+                        <li><a href="#" class="footer-nav" data-page="rent">Rent</a></li>
+                        <li><a href="#" class="footer-nav" data-page="contact">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Support</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Property Management</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contact Info</h3>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-map-marker-alt"></i> Westlands, Nairobi, Kenya</li>
+                        <li><i class="fas fa-phone"></i> +254 723113915</li>
+                        <li><i class="fas fa-envelope"></i> info@vickyapartments.co.ke</li>
+                        <li><i class="fas fa-clock"></i> Mon-Sun: 8:00 AM - 6:00 PM</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2025 Vicky Apartments Kenya. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Sample apartment data with Kenyan locations and KES prices
+        const apartments = [
+            {
+                id: 1,
+                image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80",
+                price: "KES 25,000",
+                address: "Vicky Apartments Kileleshwa, Nairobi",
+                beds: 2,
+                baths: 2,
+                sqft: 1200,
+                amenities: ["Pet Friendly", "Gym", "Pool", "24/7 Security"],
+                city: "Nairobi",
+                contact: "+254 712 345 678",
+                description: "Spacious 2-bedroom apartment in the heart of Kileleshwa with modern amenities and great security.",
+                lat: -1.2684,
+                lng: 36.7961,
+                type: "rent"
+            },
+            {
+                id: 2,
+                image: "https://images.unsplash.com/photo-1484154218962-a197022b5858?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1774&q=80",
+                price: "KES 18,500",
+                address: "Vicky Apartments Westlands, Nairobi",
+                beds: 1,
+                baths: 1,
+                sqft: 750,
+                amenities: ["In-Unit Laundry", "Balcony", "24/7 Security"],
+                city: "Nairobi",
+                contact: "+254 723 456 789",
+                description: "Cozy 1-bedroom apartment in Westlands with beautiful balcony views and modern finishes.",
+                lat: -1.2659,
+                lng: 36.8076,
+                type: "rent"
+            },
+            {
+                id: 3,
+                image: "https://images.unsplash.com/photo-1567496898669-ee935f5f647a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1771&q=80",
+                price: "KES 32,000",
+                address: "Vicky Apartments Kilimani, Nairobi",
+                beds: 3,
+                baths: 2,
+                sqft: 1500,
+                amenities: ["Doorman", "Gym", "Pool", "Pet Friendly", "24/7 Security"],
+                city: "Nairobi",
+                contact: "+254 734 567 890",
+                description: "Luxurious 3-bedroom apartment in Kilimani with premium amenities and excellent location.",
+                lat: -1.3002,
+                lng: 36.7901,
+                type: "rent"
+            },
+            {
+                id: 4,
+                image: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80",
+                price: "KES 19,500",
+                address: "Vicky Apartments Lavington, Nairobi",
+                beds: 1,
+                baths: 1,
+                sqft: 800,
+                amenities: ["In-Unit Laundry", "Parking", "24/7 Security"],
+                city: "Nairobi",
+                contact: "+254 745 678 901",
+                description: "Modern 1-bedroom apartment in Lavington with secure parking and convenient location.",
+                lat: -1.2584,
+                lng: 36.7761,
+                type: "rent"
+            },
+            {
+                id: 5,
+                image: "https://images.unsplash.com/photo-1513584684374-8bab748fbf90?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1760&q=80",
+                price: "KES 8,500,000",
+                address: "Vicky Apartments Mombasa Road, Nairobi",
+                beds: 2,
+                baths: 2,
+                sqft: 1100,
+                amenities: ["Pool", "Gym", "Balcony", "24/7 Security"],
+                city: "Nairobi",
+                contact: "+254 756 789 012",
+                description: "Beautiful 2-bedroom apartment for sale along Mombasa Road with great amenities.",
+                lat: -1.3192,
+                lng: 36.8541,
+                type: "sale"
+            },
+            {
+                id: 6,
+                image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80",
+                price: "KES 12,000,000",
+                address: "Vicky Apartments Nyali, Mombasa",
+                beds: 2,
+                baths: 2,
+                sqft: 1300,
+                amenities: ["Doorman", "Gym", "Concierge", "Pool", "24/7 Security"],
+                city: "Mombasa",
+                contact: "+254 767 890 123",
+                description: "Luxury 2-bedroom apartment for sale in Nyali with ocean views and premium amenities.",
+                lat: -4.0435,
+                lng: 39.6982,
+                type: "sale"
+            }
+        ];
+
+        // Blog posts data
+        const blogPosts = [
+            {
+                id: 1,
+                title: "Top 5 Neighborhoods to Live in Nairobi 2023",
+                excerpt: "Discover the most sought-after residential areas in Nairobi and what makes them special.",
+                image: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80",
+                date: "2025-11-15",
+                author: "Vicky Cherono",
+                category: "Neighborhood Guide"
+            },
+            {
+                id: 2,
+                title: "Understanding Kenya's Real Estate Market Trends",
+                excerpt: "An in-depth analysis of current market trends and investment opportunities in Kenyan real estate.",
+                image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80",
+                date: "2025-11-20",
+                author: "Collins Sang",
+                category: "Market Analysis"
+            },
+            {
+                id: 3,
+                title: "Tips for First-Time Home Buyers in Kenya",
+                excerpt: "Essential advice and steps to take when purchasing your first property in Kenya.",
+                image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80",
+                date: "2025-11-25",
+                author: "Grace Wanjiku",
+                category: "Buyer's Guide"
+            }
+        ];
+
+        // Global variables
+        let userFavorites = new Set();
+        let currentView = 'grid';
+        let map = null;
+        let markers = [];
+
+        // DOM Elements
+        const pages = document.querySelectorAll('.page');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const footerNavs = document.querySelectorAll('.footer-nav');
+        const favoritesBtn = document.getElementById('favoritesBtn');
+        const homeLink = document.getElementById('homeLink');
+        const searchBtn = document.getElementById('searchBtn');
+        const exploreBtn = document.getElementById('exploreBtn');
+        const viewButtons = document.querySelectorAll('.view-btn');
+        const listingGrid = document.getElementById('listing-container');
+        const mapView = document.getElementById('mapView');
+        const contactForm = document.getElementById('contactForm');
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFavorites();
+            generateListingCards();
+            generateBuyProperties();
+            generateRentProperties();
+            generateBlogPosts();
+            setupEventListeners();
+            initializeMap();
+        });
+
+        function setupEventListeners() {
+            // Navigation
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    showPage(page);
+                });
+            });
+
+            footerNavs.forEach(nav => {
+                nav.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    showPage(page);
+                });
+            });
+
+            favoritesBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('favorites');
+            });
+
+            homeLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('home');
+            });
+
+            // Search functionality
+            searchBtn.addEventListener('click', handleSearch);
+
+            // Explore listings button
+            exploreBtn.addEventListener('click', function() {
+                showPage('home');
+                // Scroll to listings section
+                document.querySelector('.listings').scrollIntoView({ 
+                    behavior: 'smooth' 
+                });
+            });
+
+            // View toggle
+            viewButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const view = this.getAttribute('data-view');
+                    switchView(view);
+                });
+            });
+
+            // Contact form
+            contactForm.addEventListener('submit', handleContactSubmit);
+        }
+
+        function showPage(pageName) {
+            // Hide all pages
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Show selected page
+            const targetPage = document.getElementById(pageName + 'Page');
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            // Update map if showing home page
+            if (pageName === 'home' && map) {
+                setTimeout(() => {
+                    map.invalidateSize();
+                }, 100);
+            }
+        }
+
+        function initializeMap() {
+            // Initialize map centered on Kenya
+            map = L.map('apartmentMap').setView([-1.2921, 36.8219], 7);
+
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Add markers for all apartments
+            updateMapMarkers(apartments);
+        }
+
+        function updateMapMarkers(apartmentsToShow) {
+            // Clear existing markers
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+
+            // Add new markers
+            apartmentsToShow.forEach(apartment => {
+                const marker = L.marker([apartment.lat, apartment.lng])
+                    .addTo(map)
+                    .bindPopup(`
+                        <div style="min-width: 200px">
+                            <h3 style="margin: 0 0 10px 0; color: #2563eb;">${apartment.address}</h3>
+                            <p style="margin: 0 0 5px 0; font-weight: bold; color: #2563eb;">${apartment.price}</p>
+                            <p style="margin: 0 0 10px 0;">${apartment.beds} bed, ${apartment.baths} bath</p>
+                            <button onclick="contactAgent('${apartment.contact}', '${apartment.address}')" 
+                                    style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; width: 100%">
+                                Contact Agent
+                            </button>
+                        </div>
+                    `);
+                markers.push(marker);
+            });
+
+            // Adjust map bounds to show all markers
+            if (apartmentsToShow.length > 0) {
+                const group = new L.featureGroup(markers);
+                map.fitBounds(group.getBounds().pad(0.1));
+            }
+        }
+
+        function switchView(view) {
+            currentView = view;
+            
+            // Update active button
+            viewButtons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-view') === view) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Show/hide views
+            if (view === 'grid') {
+                listingGrid.style.display = 'grid';
+                mapView.classList.remove('active');
+            } else {
+                listingGrid.style.display = 'none';
+                mapView.classList.add('active');
+            }
+        }
+
+        function loadFavorites() {
+            const savedFavorites = localStorage.getItem('vickyFavorites');
+            if (savedFavorites) {
+                userFavorites = new Set(JSON.parse(savedFavorites));
+            }
+        }
+
+        function saveFavorites() {
+            localStorage.setItem('vickyFavorites', JSON.stringify(Array.from(userFavorites)));
+        }
+
+        function toggleFavorite(apartmentId) {
+            if (userFavorites.has(apartmentId)) {
+                userFavorites.delete(apartmentId);
+            } else {
+                userFavorites.add(apartmentId);
+            }
+            
+            saveFavorites();
+            generateListingCards();
+            generateBuyProperties();
+            generateRentProperties();
+            
+            if (document.getElementById('favoritesPage').classList.contains('active')) {
+                displayFavorites();
+            }
+        }
+
+        function handleSearch() {
+            const location = document.getElementById('location').value;
+            const priceRange = document.getElementById('price-range').value;
+            const bedrooms = document.getElementById('bedrooms').value;
+            const amenities = document.getElementById('amenities').value;
+            
+            let filteredApartments = apartments;
+            
+            // Filter by location
+            if (location) {
+                filteredApartments = filteredApartments.filter(apartment => 
+                    apartment.address.toLowerCase().includes(location.toLowerCase()) ||
+                    apartment.city.toLowerCase().includes(location.toLowerCase())
+                );
+            }
+            
+            // Filter by price range
+            if (priceRange) {
+                filteredApartments = filteredApartments.filter(apartment => {
+                    const price = parseInt(apartment.price.replace(/[^\d]/g, ''));
+                    if (priceRange === '100000+') return price >= 100000;
+                    const [min, max] = priceRange.split('-').map(Number);
+                    return price >= min && price <= max;
+                });
+            }
+            
+            // Filter by bedrooms
+            if (bedrooms) {
+                filteredApartments = filteredApartments.filter(apartment => 
+                    apartment.beds === parseInt(bedrooms)
+                );
+            }
+            
+            // Filter by amenities
+            if (amenities) {
+                filteredApartments = filteredApartments.filter(apartment => 
+                    apartment.amenities.some(a => a.toLowerCase().includes(amenities))
+                );
+            }
+            
+            // Display filtered results
+            displayFilteredApartments(filteredApartments);
+            
+            // Update map markers
+            updateMapMarkers(filteredApartments);
+        }
+
+        function displayFilteredApartments(filteredApartments) {
+            listingGrid.innerHTML = '';
+            
+            if (filteredApartments.length === 0) {
+                listingGrid.innerHTML = '<div class="empty-favorites"><h3>No apartments found</h3><p>Try adjusting your search criteria</p></div>';
+                return;
+            }
+            
+            filteredApartments.forEach(apartment => {
+                const isFavorite = userFavorites.has(apartment.id);
+                const card = createApartmentCard(apartment, isFavorite);
+                listingGrid.appendChild(card);
+            });
+        }
+
+        function generateBuyProperties() {
+            const container = document.getElementById('buy-container');
+            container.innerHTML = '';
+            
+            const buyProperties = apartments.filter(apt => apt.type === 'sale');
+            
+            if (buyProperties.length === 0) {
+                container.innerHTML = '<div class="empty-favorites"><h3>No properties for sale at the moment</h3><p>Check back later for new listings</p></div>';
+                return;
+            }
+            
+            buyProperties.forEach(property => {
+                const isFavorite = userFavorites.has(property.id);
+                const card = createPropertyCard(property, isFavorite, 'sale');
+                container.appendChild(card);
+            });
+        }
+
+        function generateRentProperties() {
+            const container = document.getElementById('rent-container');
+            container.innerHTML = '';
+            
+            const rentProperties = apartments.filter(apt => apt.type === 'rent');
+            
+            if (rentProperties.length === 0) {
+                container.innerHTML = '<div class="empty-favorites"><h3>No properties for rent at the moment</h3><p>Check back later for new listings</p></div>';
+                return;
+            }
+            
+            rentProperties.forEach(property => {
+                const isFavorite = userFavorites.has(property.id);
+                const card = createPropertyCard(property, isFavorite, 'rent');
+                container.appendChild(card);
+            });
+        }
+
+        function generateBlogPosts() {
+            const container = document.getElementById('blog-container');
+            container.innerHTML = '';
+            
+            blogPosts.forEach(post => {
+                const card = document.createElement('div');
+                card.className = 'blog-card';
+                card.innerHTML = `
+                    <img src="${post.image}" alt="${post.title}" style="width: 100%; height: 200px; object-fit: cover;">
+                    <div class="blog-content">
+                        <div class="blog-meta">
+                            <span>${post.category}</span>
+                            <span>${new Date(post.date).toLocaleDateString()}</span>
+                        </div>
+                        <h3 style="margin-bottom: 1rem;">${post.title}</h3>
+                        <p style="color: var(--text-light); margin-bottom: 1rem;">${post.excerpt}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--text-light); font-size: 0.9rem;">By ${post.author}</span>
+                            <button class="btn btn-outline">Read More</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function displayFavorites() {
+            const container = document.getElementById('favorites-container');
+            container.innerHTML = '';
+            
+            if (userFavorites.size === 0) {
+                container.innerHTML = `
+                    <div class="empty-favorites">
+                        <i class="far fa-heart"></i>
+                        <h3>No favorites yet</h3>
+                        <p>Start browsing Vicky Apartments and add them to your favorites!</p>
+                        <button class="btn btn-primary" onclick="showPage('home')">Browse Apartments</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            const favoritesGrid = document.createElement('div');
+            favoritesGrid.className = 'listing-grid';
+            
+            apartments.forEach(apartment => {
+                if (userFavorites.has(apartment.id)) {
+                    const isFavorite = true;
+                    const card = createApartmentCard(apartment, isFavorite);
+                    favoritesGrid.appendChild(card);
+                }
+            });
+            
+            container.appendChild(favoritesGrid);
+        }
+
+        function createApartmentCard(apartment, isFavorite) {
+            const card = document.createElement('div');
+            card.className = 'listing-card';
+            card.innerHTML = `
+                <img src="${apartment.image}" alt="${apartment.address}" class="listing-img">
+                <div class="listing-content">
+                    <div class="listing-price">${apartment.price}${apartment.type === 'rent' ? '/month' : ''}</div>
+                    <div class="listing-address">${apartment.address}</div>
+                    <div class="listing-details">
+                        <span><i class="fas fa-bed"></i> ${apartment.beds} bed</span>
+                        <span><i class="fas fa-bath"></i> ${apartment.baths} bath</span>
+                        <span><i class="fas fa-ruler-combined"></i> ${apartment.sqft} sqft</span>
+                    </div>
+                    <div class="listing-amenities">
+                        ${apartment.amenities.map(amenity => `<span class="amenity-tag">${amenity}</span>`).join('')}
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 1rem;">${apartment.description}</p>
+                    <div class="card-actions">
+                        <button class="btn btn-primary" onclick="contactAgent('${apartment.contact}', '${apartment.address}')">Contact Agent</button>
+                        <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(${apartment.id})">
+                            <i class="${isFavorite ? 'fas' : 'far'} fa-heart"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        function createPropertyCard(property, isFavorite, type) {
+            const card = document.createElement('div');
+            card.className = `property-card ${type}`;
+            card.innerHTML = `
+                <img src="${property.image}" alt="${property.address}" class="listing-img">
+                <div class="listing-content">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <div class="listing-price">${property.price}${type === 'rent' ? '/month' : ''}</div>
+                        <span class="${type === 'sale' ? 'sale-badge' : 'rent-badge'}">${type === 'sale' ? 'FOR SALE' : 'FOR RENT'}</span>
+                    </div>
+                    <div class="listing-address">${property.address}</div>
+                    <div class="listing-details">
+                        <span><i class="fas fa-bed"></i> ${property.beds} bed</span>
+                        <span><i class="fas fa-bath"></i> ${property.baths} bath</span>
+                        <span><i class="fas fa-ruler-combined"></i> ${property.sqft} sqft</span>
+                    </div>
+                    <div class="listing-amenities">
+                        ${property.amenities.map(amenity => `<span class="amenity-tag">${amenity}</span>`).join('')}
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 1rem;">${property.description}</p>
+                    <div class="card-actions">
+                        <button class="btn btn-primary" onclick="contactAgent('${property.contact}', '${property.address}')">Contact Agent</button>
+                        <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(${property.id})">
+                            <i class="${isFavorite ? 'fas' : 'far'} fa-heart"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        function contactAgent(phone, address) {
+            alert(`Contact Vicky Apartments Agent for:\n${address}\nPhone: ${phone}\n\nCall or WhatsApp to schedule a viewing!`);
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                subject: document.getElementById('subject').value,
+                message: document.getElementById('message').value
+            };
+            
+            // In a real application, you would send this data to a server
+            console.log('Contact form submitted:', formData);
+            
+            alert('Thank you for your message! We will get back to you within 24 hours.');
+            contactForm.reset();
+        }
+
+        function generateListingCards() {
+            listingGrid.innerHTML = '';
+
+            apartments.forEach(apartment => {
+                const isFavorite = userFavorites.has(apartment.id);
+                const card = createApartmentCard(apartment, isFavorite);
+                listingGrid.appendChild(card);
+            });
+        }
+
+        // Make functions globally available for onclick handlers
+        window.toggleFavorite = toggleFavorite;
+        window.contactAgent = contactAgent;
+        window.showPage = showPage;
+    </script>
+</body>
+</html>
